@@ -1,0 +1,95 @@
+import pygame
+import random
+
+# Constants
+SCREEN_WIDTH = 500
+SCREEN_HEIGHT = 500
+PLAYER_START_Y = 370
+PLAYER_START_X = 380
+PLAYER_MOVEMENT_SPEED = 5
+ENEMY_START_Y_MIN = 50
+ENEMY_START_Y_MAX = 150
+
+# Initialize Pygame
+pygame.init()
+screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+pygame.display.set_caption("Player Catch the Enemy")
+
+# Load Player
+# NOTE: Make sure 'cat.png' and 'mouse.png' are in the same folder as this script,
+# or replace them with colored rectangles if you don't have the image files yet.
+playerimg = pygame.image.load("cat.png")
+playerX = PLAYER_START_X
+playerY = PLAYER_START_Y
+
+# Load Enemies (stored in lists for multiple enemies)
+number_of_enemies = 7
+enemyimg = pygame.image.load("mouse.png")
+enemyX = []
+enemyY = []
+
+for i in range(number_of_enemies):
+    enemyimg.append(pygame.image.load("mouse.png"))
+    enemyX.append(random.randint(0, SCREEN_WIDTH - 64))
+    enemyY.append(random.randint(ENEMY_START_Y_MIN, ENEMY_START_Y_MAX))
+
+score_value = 0
+
+# Game Loop Setup
+running = True
+clock = pygame.time.Clock()
+
+while running:
+    # 1. Handle Events
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_x):
+            running = False
+
+    # 2. Handle Continuous Key Presses (Movement)
+    keys = pygame.key.get_pressed()
+    x_change = (keys[pygame.K_RIGHT] - keys[pygame.K_LEFT]) * PLAYER_MOVEMENT_SPEED
+    y_change = (keys[pygame.K_DOWN] - keys[pygame.K_UP]) * PLAYER_MOVEMENT_SPEED
+
+    # Update player position and keep them inside screen bounds
+    playerX += x_change
+    playerY += y_change
+    playerX = max(0, min(playerX, SCREEN_WIDTH - 64))
+    playerY = max(0, min(playerY, SCREEN_HEIGHT - 64))
+
+    # Create player rectangle for collision detection
+    player_rect = pygame.Rect(playerX, playerY, 64, 64)
+
+    # 3. Update Enemies & Check Collisions
+    for i in range(number_of_enemies):
+        # Optional: Move enemies down slowly to make the game dynamic
+        enemyY[i] += 1
+        if enemyY[i] > SCREEN_HEIGHT:
+            enemyY[i] = random.randint(ENEMY_START_Y_MIN, ENEMY_START_Y_MAX)
+            enemyX[i] = random.randint(0, SCREEN_WIDTH - 64)
+
+        # Create enemy rectangle
+        enemy_rect = pygame.Rect(enemyX[i], enemyY[i], 64, 64)
+
+        # Check collision
+        if player_rect.colliderect(enemy_rect):
+            score_value += 1
+            # Reset enemy to top when caught
+            enemyY[i] = random.randint(ENEMY_START_Y_MIN, ENEMY_START_Y_MAX)
+            enemyX[i] = random.randint(0, SCREEN_WIDTH - 64)
+            print(f"Score: {score_value}")
+
+    # 4. Draw Everything
+    screen.fill((0, 0, 0))  # Clear screen with black background
+
+    # Draw player
+    screen.blit(playerimg, (playerX, playerY))
+
+    # Draw enemies
+    for i in range(number_of_enemies):
+        screen.blit(enemyimg[i], (enemyX[i], enemyY[i]))
+
+    # 5. Refresh Display
+    pygame.display.flip()
+    clock.tick(90)
+
+pygame.quit()
