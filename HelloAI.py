@@ -5,8 +5,8 @@ mood = input().lower()
 if mood == "good" :
     print("I am glad to hear that! :)")
 elif mood == "bad" :
-    print("I am sorry to hear that. Hope you get better soon.")
+    print("I am sorry to hear that. Hope you get better soon. :(")
 else :
-    print("It is okay.")
+    print("It is okay. :/")
 print(f"It was nice talking to you {name}. See you next time!")
 
